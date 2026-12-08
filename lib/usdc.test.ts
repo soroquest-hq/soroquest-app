@@ -25,4 +25,26 @@ describe('USDC formatting utilities', () => {
     assert.strictEqual(formatUSDC(10_000_000n), '1.00 USDC');
     assert.strictEqual(formatUSDC(15_500_000n), '1.55 USDC');
   });
+
+  test('toContractAmount throws on empty input', () => {
+    assert.throws(() => toContractAmount(''));
+  });
+
+  test('toContractAmount throws on negative input', () => {
+    assert.throws(() => toContractAmount('-5'));
+    assert.throws(() => toContractAmount('-5.5'));
+  });
+
+  test('toContractAmount throws on non-numeric input', () => {
+    assert.throws(() => toContractAmount('abc'));
+    assert.throws(() => toContractAmount('12abc'));
+  });
+
+  test('toContractAmount throws on more than one decimal point', () => {
+    assert.throws(() => toContractAmount('1.2.3'));
+  });
+
+  test('toContractAmount throws on more than 7 decimal places', () => {
+    assert.throws(() => toContractAmount('1.12345678'));
+  });
 });

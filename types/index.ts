@@ -22,14 +22,10 @@ export interface Bounty {
 }
 
 export interface PostBountyParams {
-  owner: string;
   title: string;
   description: string;
-  /** Raw i128 amount — use toContractAmount() to convert from display */
+  /** Raw i128 amount in stroops — use toContractAmount() to convert from display */
   amount: bigint;
-  token: string;
-  /** 0 = no deadline */
-  claimDeadline: bigint;
 }
 
 export type StatusFilter = BountyStatus | null;

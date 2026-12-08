@@ -10,6 +10,9 @@
 
 const STROOPS_PER_USDC = 10_000_000n;
 
+/** Unsigned integer, optionally followed by a single '.' and 1-7 decimal digits. */
+const DISPLAY_AMOUNT_PATTERN = /^\d+(\.\d{1,7})?$/;
+
 /**
  * Convert a raw contract amount (bigint) to a display string.
  * @example toDisplayAmount(10_000_000n) === '1.00'
@@ -29,11 +32,15 @@ export function toDisplayAmount(raw: bigint): string {
  * Convert a display string (from user input) to a raw contract amount (bigint).
  * @example toContractAmount('1.00') === 10_000_000n
  * @example toContractAmount('1.55') === 15_500_000n
- * @throws if the input is not a valid number
+ * @throws if the input is empty, negative, non-numeric, has more than one
+ *         decimal point, or more than 7 decimal places
  */
 export function toContractAmount(display: string): bigint {
+  if (!DISPLAY_AMOUNT_PATTERN.test(display)) {
+    throw new Error(`Invalid USDC amount: "${display}"`);
+  }
   const [wholePart, fractionPart = ''] = display.split('.');
-  const paddedFraction = fractionPart.slice(0, 7).padEnd(7, '0');
+  const paddedFraction = fractionPart.padEnd(7, '0');
   return BigInt(wholePart) * STROOPS_PER_USDC + BigInt(paddedFraction);
 }
 

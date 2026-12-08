@@ -18,29 +18,39 @@ export default function DashboardPage() {
     }
   }, [wallet.connected, mounted, router]);
 
-  const { bounties: postedBounties, loading: postedLoading, error: postedError } = useBounties(null, 50, wallet.publicKey || undefined);
-  const { bounties: claimedBounties, loading: claimedLoading, error: claimedError } = useBounties(null, 50, undefined, wallet.publicKey || undefined);
+  const { bounties: postedBounties, loading: postedLoading, error: postedError, refetch: refetchPosted } = useBounties(null, 50, wallet.publicKey || undefined);
+  const { bounties: claimedBounties, loading: claimedLoading, error: claimedError, refetch: refetchClaimed } = useBounties(null, 50, undefined, wallet.publicKey || undefined);
 
   if (!mounted || !wallet.connected) return null;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">My Dashboard</h1>
-      
+
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-6">My Posted Bounties</h2>
-        <BountyList bounties={postedBounties} loading={postedLoading} error={postedError} />
-        {!postedLoading && postedBounties.length === 0 && (
-          <p className="text-gray-500 py-4">You have not posted any bounties yet.</p>
-        )}
+        <BountyList
+          bounties={postedBounties}
+          loading={postedLoading}
+          error={postedError}
+          onRetry={refetchPosted}
+          emptyTitle="No posted bounties"
+          emptyDescription="You have not posted any bounties yet."
+        />
       </section>
-      
+
       <section>
         <h2 className="text-2xl font-semibold mb-6">My Claimed Bounties</h2>
-        <BountyList bounties={claimedBounties} loading={claimedLoading} error={claimedError} />
-        {!claimedLoading && claimedBounties.length === 0 && (
-          <p className="text-gray-500 py-4">You have not claimed any bounties yet.</p>
-        )}
+        <BountyList
+          bounties={claimedBounties}
+          loading={claimedLoading}
+          error={claimedError}
+          onRetry={refetchClaimed}
+          emptyTitle="No claimed bounties"
+          emptyDescription="You have not claimed any bounties yet."
+          emptyActionText="Browse Bounties"
+          emptyActionHref="/bounties"
+        />
       </section>
     </div>
   );

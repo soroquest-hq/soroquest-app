@@ -1,17 +1,25 @@
 import React from 'react';
 import Link from 'next/link';
 import { getBounties } from '@/lib/indexer';
+import ErrorMessage from '@/components/ui/ErrorMessage';
+import RetryButton from '@/components/ui/RetryButton';
 
 const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || process.env.NEXT_PUBLIC_TESTNET_CONTRACT_ID || 'CA7C6LGWPTZVUTZX7EXJVLWCQG6DVWPROBPO3FGXYKEY4W5H4HRPO5UV';
 const NETWORK = process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE?.includes('Test') ? 'testnet' : 'public';
 
+// The bounty count must reflect the indexer at request time, not whatever it
+// was when the app was last built.
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
-  let bountyCount = 0;
+  let bountyCount: number | null = null;
+  let countError: string | null = null;
   try {
     const { meta } = await getBounties(null, 1, 0);
-    bountyCount = meta?.total || 0;
-  } catch (err) {
+    bountyCount = meta?.total ?? 0;
+  } catch (err: any) {
     console.error("Failed to fetch bounty count:", err);
+    countError = err?.message || 'Failed to load bounty count.';
   }
 
   return (
@@ -22,9 +30,16 @@ export default async function Home() {
           Open source bounties powered by USDC on Stellar.
         </p>
         
-        <div className="bg-blue-50 text-blue-800 px-6 py-3 rounded-full inline-block font-semibold mb-10">
-          {bountyCount} live bounties tracked
-        </div>
+        {countError ? (
+          <div className="max-w-sm mx-auto mb-10 space-y-3">
+            <ErrorMessage message={countError} />
+            <RetryButton />
+          </div>
+        ) : (
+          <div className="bg-blue-50 text-blue-800 px-6 py-3 rounded-full inline-block font-semibold mb-10">
+            {bountyCount} live bounties tracked
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link href="/bounties" className="px-8 py-4 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
