@@ -3,6 +3,7 @@ import React, { useState, use } from 'react';
 import { useBounty } from '@/hooks/useBounty';
 import BountyDetail from '@/components/bounty/BountyDetail';
 import TransactionState from '@/components/ui/TransactionState';
+import ErrorMessage from '@/components/ui/ErrorMessage';
 import { useWallet } from '@/hooks/useWallet';
 import type { TxState } from '@/types';
 import { claimBounty, approveCompletion, cancelBounty } from '@/lib/contract';
@@ -15,7 +16,19 @@ export default function BountyPage({ params }: { params: Promise<{ id: string }>
   const [txState, setTxState] = useState<TxState>({ type: 'idle' });
 
   if (loading) return <p>Loading…</p>;
-  if (error) return <p className="text-red-500">{error}</p>;
+  if (error) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-4">
+        <ErrorMessage message={error} />
+        <button
+          onClick={refetch}
+          className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
   if (!bounty) return <p>Bounty not found.</p>;
 
   const handleClaim = async () => {

@@ -6,7 +6,7 @@ import { useBounties } from '@/hooks/useBounties';
 
 export default function BountiesPage() {
   const [filter, setFilter] = useState<StatusFilter>(null);
-  const { bounties, loading, loadingMore, error, hasMore, loadMore } = useBounties(filter, 10);
+  const { bounties, loading, loadingMore, error, hasMore, loadMore, refetch } = useBounties(filter, 10);
 
   const filters: { label: string; value: StatusFilter }[] = [
     { label: 'All', value: null },
@@ -34,13 +34,14 @@ export default function BountiesPage() {
         ))}
       </div>
 
-      <BountyList bounties={bounties} loading={loading} error={error} />
-
-      {!loading && bounties.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
-          No bounties found matching the selected filter.
-        </div>
-      )}
+      <BountyList
+        bounties={bounties}
+        loading={loading}
+        error={error}
+        onRetry={refetch}
+        emptyTitle="No bounties found"
+        emptyDescription="No bounties match the selected filter."
+      />
 
       {!loading && hasMore && (
         <div className="mt-8 text-center">
