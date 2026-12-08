@@ -12,20 +12,29 @@ export default function BountyForm({ onSubmit, loading }: Props) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
+  const [amountError, setAmountError] = useState<string | null>(null);
   // TODO: add claim deadline field
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: get owner public key from wallet context
-    // TODO: get token address from constants (USDC_ADDRESS[network])
-    // TODO: validate fields before submitting
+
+    let amountStroops: bigint;
+    try {
+      amountStroops = toContractAmount(amount);
+    } catch {
+      setAmountError('Enter a valid amount, e.g. 50.00');
+      return;
+    }
+    if (amountStroops <= 0n) {
+      setAmountError('Amount must be greater than 0');
+      return;
+    }
+    setAmountError(null);
+
     const params: PostBountyParams = {
-      owner: '',         // TODO: from wallet
       title,
       description,
-      amount: toContractAmount(amount),
-      token: '',         // TODO: USDC_ADDRESS[network]
-      claimDeadline: 0n, // TODO: from form field
+      amount: amountStroops,
     };
     await onSubmit(params);
   };
@@ -62,6 +71,9 @@ export default function BountyForm({ onSubmit, loading }: Props) {
           placeholder="e.g. 50.00"
           required
         />
+        {amountError && (
+          <p className="mt-1 text-sm text-red-600">{amountError}</p>
+        )}
       </div>
       <button
         type="submit"

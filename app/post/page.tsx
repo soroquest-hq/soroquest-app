@@ -19,7 +19,7 @@ export default function PostPage() {
     setLoading(true);
     setTxState({ type: 'signing' });
     try {
-      const hash = await postBounty(wallet.publicKey, params.title, params.description, params.amount.toString());
+      const hash = await postBounty(wallet.publicKey, params.title, params.description, params.amount);
       setTxState({ type: 'confirmed', txHash: hash });
       // In a real app we'd wait for indexer to pick it up or return the ID, 
       // but for now we just redirect to home

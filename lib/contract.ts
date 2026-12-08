@@ -1,7 +1,7 @@
-import { TransactionBuilder, Networks, Address, xdr, scValToNative, rpc, Operation } from "@stellar/stellar-sdk";
+import { TransactionBuilder, Networks, Address, xdr, rpc, Operation } from "@stellar/stellar-sdk";
 import { signTxFreighter } from "./freighter";
 import { Network } from "../types";
-import { toContractAmount } from "./usdc";
+import { buildPostBountyArgs } from "./postBountyArgs";
 
 const RPC_URL = process.env.NEXT_PUBLIC_STELLAR_RPC_URL || "https://soroban-testnet.stellar.org";
 const NETWORK_PASSPHRASE = process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE || Networks.TESTNET;
@@ -70,19 +70,16 @@ export async function postBounty(
   owner: string,
   title: string,
   description: string,
-  amountUSDC: string
+  amountStroops: bigint
 ): Promise<string> {
-  const args = [
-    Address.fromString(owner).toScVal(),
-    xdr.ScVal.scvString(title),
-    xdr.ScVal.scvString(description),
-    xdr.ScVal.scvI128(new xdr.Int128Parts({
-        hi: 0n,
-        lo: BigInt(toContractAmount(amountUSDC))
-    })),
-    Address.fromString(USDC_ID).toScVal(),
-    xdr.ScVal.scvU64(0n) // 0 deadline = no deadline
-  ];
+  const args = buildPostBountyArgs({
+    owner,
+    title,
+    description,
+    amountStroops,
+    token: USDC_ID,
+    claimDeadline: 0n, // no deadline support yet
+  });
   return submitTransaction(owner, "post_bounty", args);
 }
 
